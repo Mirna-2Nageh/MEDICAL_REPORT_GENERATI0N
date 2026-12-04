@@ -1,129 +1,261 @@
-Creating a professional `README.md` for your Streamlit project based on the final, corrected code and observed issues.
+# Medical Vision-Language System
 
-This README provides clear instructions, highlights the dependencies, and documents the critical vocabulary size issue.
+### Transformer-Based Medical Image Report Generation
 
------
+An applied multimodal deep learning research project exploring automated chest X-ray report generation through convolutional visual feature extraction, transformer-based image encoding, and autoregressive language generation.
 
-# 🏥 Medical Image Report Generator (Transformer-based)
+The project combines computer vision, natural language processing, attention mechanisms, sequence generation, and research evaluation within a unified vision-language architecture.
 
-This project implements an Image Captioning model using a **Vision Encoder-Decoder** (EfficientNet + Transformer) architecture to generate preliminary diagnostic reports for frontal Chest X-ray images. The application is built using **Streamlit** for an interactive, web-based user interface.
+> Research and educational use only. This system is not clinically validated and must not be used for medical diagnosis or clinical decision-making.
 
-## ⚠️ Important Warning: Vocabulary Mismatch
+## Engineering Objectives
 
-Based on the loading errors, the provided `word2idx.pkl` file **does not match** the expected size of the trained model checkpoint (`medical_report_model.pt`).
+- Develop a multimodal image-to-text architecture.
+- Extract spatial visual representations from medical images.
+- Integrate visual features with transformer-based language generation.
+- Investigate transfer learning and selective backbone fine-tuning.
+- Implement autoregressive decoding with beam search.
+- Evaluate generated text using established NLP metrics.
+- Separate model architecture from application and artifact management.
 
-  * **Model Expected Vocabulary Size:** **1810**
-  * **Loaded Vocabulary Size:** **15** (from the corrupted `.pkl` file)
+## System Architecture
 
-The application code includes a **workaround** to force the model to load, but the generated reports will be **inaccurate** or **nonsensical** until the correct `word2idx.pkl` file (containing 1810 entries) is replaced.
+```mermaid
+flowchart TD
+    A[Chest X-ray Image] --> B[EfficientNet-B4 Backbone]
+    B --> C[Spatial Feature Pooling]
+    C --> D[Visual Token Projection]
+    D --> E[Transformer Encoder]
+    F[Input Token Sequence] --> G[Token and Positional Embeddings]
+    G --> H[Transformer Decoder]
+    E --> H
+    H --> I[Vocabulary Projection]
+    I --> J[Beam Search Decoding]
+    J --> K[Generated Report]
+```
 
------
+## Model Components
 
-## 🚀 Setup and Installation
+| Component | Configuration |
+|---|---|
+| Visual backbone | EfficientNet-B4 |
+| Spatial feature grid | 7 x 7 |
+| Visual tokens | 49 |
+| Visual feature dimension | 1792 |
+| Embedding dimension | 512 |
+| Attention heads | 8 |
+| Feed-forward dimension | 512 |
+| Transformer encoder blocks | 1 |
+| Transformer decoder blocks | 4 |
+| Expected vocabulary size | 1810 |
+| Positional embedding capacity | 100 |
+| Decoding strategy | Beam search |
 
-Follow these steps to set up and run the Streamlit application.
+The decoder integrates masked self-attention and cross-attention over encoded visual representations.
 
-### 1\. Prerequisites
+The original architecture selectively freezes earlier CNN layers while retaining later layers for fine-tuning.
 
-You must have Python installed (3.8+ recommended).
+## Verified Architecture Complexity
 
-### 2\. Required Files
+The following parameter counts were measured directly from the extracted model implementation.
 
-Ensure the following files are placed in the root directory of your project:
+| Component | Parameters |
+|---|---:|
+| CNN Encoder | 18,466,632 |
+| Transformer Encoder | 1,577,984 |
+| Transformer Decoder | 12,424,978 |
+| Total | 32,469,594 |
+| Trainable | 20,197,382 |
+| Frozen | 12,272,212 |
 
-| File Name | Description |
-| :--- | :--- |
-| `streamlit_app.py` | The main application code (the "fully enhanced code"). |
-| `medical_report_model.pt` | The pre-trained PyTorch model checkpoint. |
-| `word2idx.pkl` | The vocabulary dictionary file (currently corrupted/incomplete). |
+These counts describe the current architecture instantiated with a vocabulary size of 1810.
 
-### 3\. Install Dependencies
+## Verified Tensor Contracts
 
-Create and activate a virtual environment, then install the necessary libraries from a `requirements.txt` file (or install them directly):
+| Stage | Output shape |
+|---|---|
+| Synthetic image input | [1, 3, 512, 512] |
+| Visual encoder | [1, 49, 512] |
+| Transformer encoder | [1, 49, 512] |
+| Transformer decoder | [1, T, 1810] |
+
+Architecture execution has been validated using synthetic inputs and randomly initialized weights.
+
+These tests establish implementation-level correctness, not trained model performance.
+
+## Research Methodology
+
+The original research implementation explores:
+
+- Medical image preprocessing.
+- Report text cleaning and tokenization.
+- Vocabulary construction.
+- CNN-based visual feature extraction.
+- Transformer encoder-decoder training.
+- Autoregressive text generation.
+- Beam search with length penalty.
+- Text generation evaluation.
+
+The original training notebook and Python research implementation are preserved for reference.
+
+## Dataset Availability
+
+The original research used Indiana chest X-ray
+images and associated radiology reports.
+
+The dataset CSV files are excluded from the
+current repository snapshot. Researchers must
+obtain authorized copies from the original
+dataset provider and comply with its usage terms.
+
+Notebook execution outputs have been cleared.
+The experimental source code remains available.
+
+## Historical Evaluation
+
+The original research included training and language-generation evaluation. Historical outputs were cleared from the current repository snapshot.
+
+These results are historical observations and have not been independently reproduced during the repository refactoring.
+
+Text-overlap metrics must not be interpreted as clinical accuracy or factual correctness.
+
+The original evaluation methodology requires further review, including BLEU weighting, vocabulary construction, dataset separation, and patient-level validation.
+
+## Artifact Management
+
+The original trained checkpoint and its exact vocabulary mapping are not distributed with this repository.
+
+The refactored implementation includes an artifact loader that checks:
+
+- Required artifact availability.
+- SHA-256 checksum consistency.
+- Vocabulary size.
+- Unique and contiguous token IDs.
+- Expected special-token assignments.
+- Strict model state-dictionary compatibility.
+
+Expected local artifact structure:
+
+```
+artifacts/
+├── medical_report_model.pt
+├── word2idx.json
+└── manifest.json
+```
+
+The manifest must contain the expected SHA-256 checksums for the original checkpoint and vocabulary.
+
+Checksum consistency alone does not establish artifact provenance. The manifest and vocabulary must originate from a trusted training-artifact source.
+
+Reconstructing a vocabulary with the same number of tokens does not guarantee compatibility with trained embeddings.
+
+The placeholder vocabulary utility has been removed to prevent misleading inference.
+
+## Automated Validation
+
+The refactored implementation passed 14 automated tests covering:
+
+- Visual encoder execution.
+- Transformer encoder execution.
+- Transformer decoder execution.
+- Tensor shapes and numerical stability.
+- Causal attention masking.
+- Causal attention behavior.
+- Beam search execution.
+- Tokenizer decoding.
+- Vocabulary validation.
+- Duplicate and invalid token ID rejection.
+- Missing artifact handling.
+- Artifact checksum mismatch rejection.
+
+The tests do not require trained weights, medical images, GPU access, or pretrained weight downloads.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Deep Learning | PyTorch |
+| Computer Vision | Torchvision, EfficientNet-B4 |
+| NLP | NLTK, tokenization, vocabulary mapping |
+| Multimodal Learning | Transformer encoder-decoder |
+| Sequence Generation | Autoregressive decoding, beam search |
+| Research | Jupyter Notebook, Pandas |
+| Application | Streamlit |
+| Testing | Python unittest |
+
+## Repository Structure
+
+```
+.
+├── src/
+│   ├── __init__.py
+│   ├── model.py
+│   └── artifacts.py
+├── tests/
+│   └── test_model.py
+├── app.py
+├── generate_word2idx.py
+├── requirements.txt
+├── README.md
+└── LICENSE
+```
+
+The repository also preserves the original research notebooks and training implementation.
+
+## Getting Started
+
+Python 3.10 is recommended.
 
 ```bash
-# Create a virtual environment (optional but recommended)
-python -m venv venv
-source venv/bin/activate  # On Windows, use: .\venv\Scripts\activate
+git clone https://github.com/Mirna-2Nageh/MEDICAL_REPORT_GENERATI0N.git
+cd MEDICAL_REPORT_GENERATI0N
 
-# Install PyTorch and core libraries
-# Note: Adjust torch/torchvision based on your system (CPU/GPU)
-pip install torch torchvision torchaudio
+python3 -m venv .venv
+source .venv/bin/activate
 
-# Install the other dependencies
-pip install streamlit pillow numpy nltk efficientnet-pytorch
+pip install -r requirements.txt
 ```
 
-**Recommended `requirements.txt`:**
+For CPU-only environments, install the appropriate official PyTorch CPU packages.
 
-```
-streamlit
-torch
-torchvision
-torchaudio
-Pillow
-numpy
-nltk
-efficientnet-pytorch
-```
+The dependency versions reflect the local validation environment. A fresh environment installation has not yet been independently validated.
 
------
-
-## 🏃 Running the Application
-
-Once the dependencies are installed and the required files are present, start the Streamlit app:
+### Run Architecture Tests
 
 ```bash
-streamlit run streamlit_app.py
+python -m unittest discover -s tests -v
 ```
 
-The application will launch in your web browser, typically at `http://localhost:8501`.
+### Launch Research Interface
 
------
+```bash
+streamlit run app.py
+```
 
-## 💻 Code Structure & Model Architecture
+The public interface presents the architecture and artifact availability status.
 
-The core of the application is defined by several PyTorch modules:
+Medical report generation is intentionally disabled because the original trained artifacts are unavailable.
 
-  * **`ImageEncoder`**: Uses a pre-trained **EfficientNet-B4** to extract image features.
-  * **`TransformerEncoderBlock`**: Processes the flattened image features.
-  * **`PositionalEmbedding`**: Generates token and positional embeddings for the captions.
-  * **`TransformerDecoderBlock`**: Performs masked self-attention and cross-attention (with image features).
-  * **`CaptionDecoder`**: Stacks multiple Decoder Blocks to generate the output sequence.
-  * **`ImageCaptioningModel`**: The main sequence-to-sequence model class.
+### Experimental Vocabulary Construction
 
-### Key Model Details:
+The vocabulary construction utility is retained for future training experiments only.
 
-| Parameter | Value | Notes |
-| :--- | :--- | :--- |
-| **Encoder Backbone** | EfficientNet-B4 | Pre-trained on ImageNet. |
-| **Embedding Dimension** (`EMBED_DIM`) | 512 | Feature size throughout the Transformer. |
-| **Feed Forward Dimension** (`FF_DIM`) | 512 | Inner dimension of the FFN. |
-| **Attention Heads** (`NUM_HEADS`) | 8 | Number of attention heads. |
-| **Decoder Layers** (`NUM_DECODER_LAYERS`) | 4 | Number of stacked Transformer Decoder blocks. |
-| **Generation Method** | Beam Search (default: 3) | Used for generating coherent captions. |
+Its output must not be used as a replacement for the vocabulary associated with an existing checkpoint.
 
------
+## Limitations
 
-## ⚙️ Troubleshooting and Development
+- Original trained weights and exact vocabulary mapping are unavailable.
+- Trained report generation has not been reproduced.
+- Architecture tests use synthetic inputs and randomly initialized weights.
+- Historical language-generation metrics require independent reproduction.
+- Text-overlap metrics do not establish clinical correctness.
+- Patient-level data separation and external validation remain unverified.
+- Artifact checksum verification requires trusted provenance.
+- The public interface does not provide active medical report generation.
+- Clinical deployment readiness has not been established.
 
-### 1\. Model Loading Errors (`size mismatch`)
+## License
 
-If the size mismatch error persists:
+See [LICENSE](LICENSE) for the repository license.
 
-  * **Cause:** Your `word2idx.pkl` file is fundamentally wrong and only contains a few words (current size is 15), while the model expects **1810**.
-  * **Solution:** You must **find and replace** the `word2idx.pkl` file with the correct version that was generated during the training phase.
-
-### 2\. Streamlit Caching Error (`Cannot hash argument 'tokenizer'`)
-
-*(This has been fixed in the final code, but for reference):*
-
-  * **Cause:** Streamlit cannot hash a custom Python object (`Tokenizer`) passed as an argument to a cached function (`load_model`).
-  * **Solution:** The argument name in the `load_model` function signature was changed from `tokenizer` to **`_tokenizer`** to tell Streamlit to ignore it for caching purposes.
-
-### 3\. NLTK Download
-
-If you see an error about NLTK resources:
-
-  * **Cause:** The `nltk` library requires the `punkt` tokenizer data.
-  * **Solution:** Ensure you have an internet connection and the `nltk.download('punkt')` line in the script successfully runs on first execution.
+Third-party datasets, medical images, reports, and model artifacts may be subject to separate usage and redistribution restrictions.

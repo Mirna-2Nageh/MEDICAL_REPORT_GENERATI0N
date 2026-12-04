@@ -205,3 +205,25 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Private runtime and model artifacts
+artifacts/
+*.pt
+*.pth
+*.pkl
+word2idx.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.env
+.env.*
+
+# Local research datasets
+/final_iu_manifest.csv
+/indiana_projections.csv
+/indiana_reports.csv
+/dataset/
+/data/
+/Screenshot from 2025-09-30 18-34-45.png

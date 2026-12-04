@@ -1,3 +1,9 @@
+"""Experimental vocabulary construction for new training.
+
+This does not recover the original checkpoint vocabulary.
+Never use reconstructed mappings with existing trained weights.
+"""
+
 import pandas as pd
 import nltk
 from collections import Counter
@@ -34,9 +40,9 @@ try:
     df['report'] = df['findings'] + ' ' + df['impression']
     df['report'] = df['report'].apply(clean_text)
     word2idx = build_vocabulary(df['report'])
-    with open("word2idx.pkl", "wb") as f:
+    with open("experimental_word2idx.pkl", "wb") as f:
         pickle.dump(word2idx, f)
-    print(f"Generated word2idx.pkl with {len(word2idx)} tokens.")
+    print(f"Generated experimental_word2idx.pkl with {len(word2idx)} tokens.")
     print(f"Special tokens: <PAD>={word2idx.get('<PAD>')}, <UNK>={word2idx.get('<UNK>')}, "
           f"<SOS>={word2idx.get('<SOS>')}, <EOS>={word2idx.get('<EOS>')}")
 except FileNotFoundError:
