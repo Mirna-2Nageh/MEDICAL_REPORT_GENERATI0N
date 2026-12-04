@@ -1,0 +1,6 @@
+torch==2.9.1
+torchvision==0.24.1
+streamlit==1.38.0
+Pillow==12.2.0
+nltk==3.10.3
+pandas==2.2.2
